@@ -143,7 +143,7 @@ export default function LoginPage() {
       </div>
 
       <header className="login-intro">
-        <h1>Welcome Back</h1>
+        <h1>Welcome Back....</h1>
         <p>Sign in to continue</p>
       </header>
 
