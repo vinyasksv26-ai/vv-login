@@ -1,0 +1,21 @@
+{
+  "name": "studentconnect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"bun --watch backend/server.ts\" \"bun run --cwd frontend dev\"",
+    "dev:backend": "bun --watch backend/server.ts",
+    "dev:frontend": "bun run --cwd frontend dev",
+    "start": "bun backend/server.ts",
+    "build": "bun run --cwd frontend build",
+    "typecheck": "bun run --cwd backend typecheck && bun run --cwd frontend typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
