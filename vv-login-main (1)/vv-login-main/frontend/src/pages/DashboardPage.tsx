@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import type {
   ApiResponse,
@@ -17,27 +17,96 @@ function readUser(): ApiUser | null {
     const parsed: unknown = JSON.parse(savedUser);
     if (typeof parsed !== "object" || parsed === null || !("email" in parsed) || typeof parsed.email !== "string") return null;
     const user = parsed as Record<string, unknown>;
+    const stringValue = (key: string) => typeof user[key] === "string" ? user[key] as string : undefined;
+    const booleanValue = (key: string) => typeof user[key] === "boolean" ? user[key] as boolean : undefined;
+    const stringArrayValue = (key: string) => Array.isArray(user[key]) && user[key].every((item) => typeof item === "string")
+      ? user[key] as string[]
+      : undefined;
     return {
-      id: typeof user.id === "string" ? user.id : undefined,
-      registrationId: typeof user.registrationId === "string" ? user.registrationId : undefined,
-      name: typeof user.name === "string" ? user.name : "",
+      id: stringValue("id"),
+      registrationId: stringValue("registrationId"),
+      name: stringValue("name") ?? "",
       email: parsed.email,
-      phoneNumber: typeof user.phoneNumber === "string" ? user.phoneNumber : "",
-      collegeName: typeof user.collegeName === "string" ? user.collegeName : "",
-      usn: typeof user.usn === "string" ? user.usn : "",
-      department: typeof user.department === "string" ? user.department : "",
+      phoneNumber: stringValue("phoneNumber"),
+      collegeName: stringValue("collegeName"),
+      usn: stringValue("usn"),
+      department: stringValue("department"),
+      firstName: stringValue("firstName"),
+      middleName: stringValue("middleName"),
+      lastName: stringValue("lastName"),
+      fatherName: stringValue("fatherName"),
+      motherName: stringValue("motherName"),
+      dateOfBirth: stringValue("dateOfBirth"),
+      gender: stringValue("gender"),
+      whatsappNumber: stringValue("whatsappNumber"),
+      bloodGroup: stringValue("bloodGroup"),
+      degree: stringValue("degree"),
+      semester: stringValue("semester"),
+      academicYear: stringValue("academicYear"),
+      admissionYear: stringValue("admissionYear"),
+      graduationYear: stringValue("graduationYear"),
+      cgpa: stringValue("cgpa"),
+      section: stringValue("section"),
+      classRepresentative: booleanValue("classRepresentative"),
+      technicalInterests: stringArrayValue("technicalInterests"),
+      programmingLanguages: stringValue("programmingLanguages"),
+      technicalSkills: stringValue("technicalSkills"),
+      previousProjects: stringValue("previousProjects"),
+      internshipExperience: stringValue("internshipExperience"),
+      certifications: stringValue("certifications"),
+      hackathons: stringValue("hackathons"),
+      workshops: stringValue("workshops"),
+      githubProfile: stringValue("githubProfile"),
+      linkedinProfile: stringValue("linkedinProfile"),
+      portfolioWebsite: stringValue("portfolioWebsite"),
+      careerDomain: stringValue("careerDomain"),
+      dreamJobRole: stringValue("dreamJobRole"),
+      preferredJobLocation: stringValue("preferredJobLocation"),
+      interestedInInternship: booleanValue("interestedInInternship"),
+      interestedInPlacementTraining: booleanValue("interestedInPlacementTraining"),
+      higherStudiesInterest: booleanValue("higherStudiesInterest"),
+      careerPath: stringValue("careerPath"),
+      address: stringValue("address"),
+      city: stringValue("city"),
+      state: stringValue("state"),
+      pinCode: stringValue("pinCode"),
+      emergencyContact: stringValue("emergencyContact"),
+      additionalInfo: stringValue("additionalInfo"),
+      profilePhoto: stringValue("profilePhoto"),
+      resume: stringValue("resume"),
+      studentIdCard: stringValue("studentIdCard"),
+      hasResume: booleanValue("hasResume"),
+      hasStudentIdCard: booleanValue("hasStudentIdCard"),
     };
   } catch {
     return null;
   }
 }
 
+function saveUser(user: ApiUser) {
+  localStorage.setItem("vvUser", JSON.stringify({
+    ...user,
+    resume: undefined,
+    studentIdCard: undefined,
+  }));
+}
+
+function formatDetail(value: string | string[] | boolean | undefined): string {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) return value.length > 0 ? value.join(", ") : "Not provided";
+  return value || "Not provided";
+}
+
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const editDialog = useRef<HTMLDialogElement>(null);
   const deleteDialog = useRef<HTMLDialogElement>(null);
   const profileMenu = useRef<HTMLDetailsElement>(null);
-  const [user, setUser] = useState<ApiUser | null>(() => readUser());
+  const [user, setUser] = useState<ApiUser | null>(() => {
+    const routeUser = (location.state as { user?: ApiUser } | null)?.user;
+    return routeUser ?? readUser();
+  });
   const [editMessage, setEditMessage] = useState("");
   const [deleteMessage, setDeleteMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -104,7 +173,7 @@ export default function DashboardPage() {
         return;
       }
       setUser(result.user);
-      localStorage.setItem("vvUser", JSON.stringify(result.user));
+      saveUser(result.user);
       editDialog.current?.close();
     } catch {
       setEditMessage("The connection failed before the profile update could be confirmed. Refresh the dashboard to check your saved profile.");
@@ -142,6 +211,70 @@ export default function DashboardPage() {
   }
 
   const displayName = user.name || "Profile";
+  const personalDetails = [
+    { label: "First name", value: user.firstName },
+    { label: "Middle name", value: user.middleName },
+    { label: "Last name", value: user.lastName },
+    { label: "Father's name", value: user.fatherName },
+    { label: "Mother's name", value: user.motherName },
+    { label: "Date of birth", value: user.dateOfBirth },
+    { label: "Gender", value: user.gender },
+    { label: "Email address", value: user.email },
+    { label: "Phone number", value: user.phoneNumber },
+    { label: "WhatsApp number", value: user.whatsappNumber },
+    { label: "Blood group", value: user.bloodGroup },
+  ];
+  const academicDetails = [
+    { label: "Registration ID", value: user.registrationId },
+    { label: "USN", value: user.usn },
+    { label: "College", value: user.collegeName },
+    { label: "Department", value: user.department },
+    { label: "Degree", value: user.degree },
+    { label: "Semester", value: user.semester },
+    { label: "Academic year", value: user.academicYear },
+    { label: "Admission year", value: user.admissionYear },
+    { label: "Graduation year", value: user.graduationYear },
+    { label: "CGPA / percentage", value: user.cgpa },
+    { label: "Section", value: user.section },
+    { label: "Class representative", value: user.classRepresentative },
+  ];
+  const experienceDetails = [
+    { label: "Programming languages", value: user.programmingLanguages },
+    { label: "Technical skills", value: user.technicalSkills },
+    { label: "Previous projects", value: user.previousProjects },
+    { label: "Internship experience", value: user.internshipExperience },
+    { label: "Certifications", value: user.certifications },
+    { label: "Hackathons", value: user.hackathons },
+    { label: "Workshops", value: user.workshops },
+    { label: "GitHub profile", value: user.githubProfile },
+    { label: "LinkedIn profile", value: user.linkedinProfile },
+    { label: "Portfolio website", value: user.portfolioWebsite },
+  ];
+  const careerDetails = [
+    { label: "Technical interests", value: user.technicalInterests },
+    { label: "Career domain", value: user.careerDomain },
+    { label: "Dream job role", value: user.dreamJobRole },
+    { label: "Preferred job location", value: user.preferredJobLocation },
+    { label: "Interested in internship", value: user.interestedInInternship },
+    { label: "Interested in placement training", value: user.interestedInPlacementTraining },
+    { label: "Interested in higher studies", value: user.higherStudiesInterest },
+    { label: "Career path", value: user.careerPath },
+  ];
+  const additionalDetails = [
+    { label: "Address", value: user.address },
+    { label: "City", value: user.city },
+    { label: "State", value: user.state },
+    { label: "PIN code", value: user.pinCode },
+    { label: "Emergency contact", value: user.emergencyContact },
+    { label: "Additional information", value: user.additionalInfo },
+  ];
+  const detailGroups = [
+    { title: "Personal information", details: personalDetails },
+    { title: "Academic information", details: academicDetails },
+    { title: "Skills & experience", details: experienceDetails },
+    { title: "Career preferences", details: careerDetails },
+    { title: "Additional information", details: additionalDetails },
+  ];
 
   return (
     <div className="app-shell">
@@ -164,20 +297,41 @@ export default function DashboardPage() {
 
       <main className="dashboard">
         <section className="welcome-panel">
-          <p className="eyebrow">Student dashboard</p>
-          <h1>Welcome{user.name ? `, ${user.name}` : ""}</h1>
-          <p>Your account information is shown below.</p>
+          <div className="welcome-copy">
+            <p className="eyebrow">Student dashboard</p>
+            <h1>Welcome{user.name ? `, ${user.name}` : ""}</h1>
+            <p>Your complete profile and uploaded documents are shown below.</p>
+            {user.registrationId && <span className="welcome-registration-id">{user.registrationId}</span>}
+          </div>
+          <div className="dashboard-profile-photo">
+            {user.profilePhoto ? (
+              <img src={user.profilePhoto} alt={`${displayName}'s profile`} />
+            ) : (
+              <span aria-label="No profile photo uploaded">{displayName.charAt(0).toUpperCase()}</span>
+            )}
+          </div>
         </section>
-        <section className="content-card" aria-labelledby="accountHeading">
-          <div className="section-heading"><div><p className="eyebrow">Profile</p><h2 id="accountHeading">Account information</h2></div><span className="account-badge">Signed in</span></div>
+        {detailGroups.map((group) => (
+          <section className="content-card" key={group.title}>
+            <div className="section-heading"><div><p className="eyebrow">Profile</p><h2>{group.title}</h2></div></div>
+            <dl className="account-details">
+              {group.details.map((detail) => (
+                <div key={detail.label}><dt>{detail.label}</dt><dd>{formatDetail(detail.value)}</dd></div>
+              ))}
+            </dl>
+          </section>
+        ))}
+        <section className="content-card" aria-labelledby="uploadsHeading">
+          <div className="section-heading"><div><p className="eyebrow">Files</p><h2 id="uploadsHeading">Uploaded documents</h2></div></div>
           <dl className="account-details">
-            <div><dt>Full name</dt><dd>{user.name || "Not provided"}</dd></div>
-            <div><dt>Registration ID</dt><dd>{user.registrationId || "Not provided"}</dd></div>
-            <div><dt>Email address</dt><dd>{user.email || "Not provided"}</dd></div>
-            <div><dt>Phone number</dt><dd>{user.phoneNumber || "Not provided"}</dd></div>
-            <div><dt>College</dt><dd>{user.collegeName || "Not provided"}</dd></div>
-            <div><dt>USN</dt><dd>{user.usn || "Not provided"}</dd></div>
-            <div><dt>Department</dt><dd>{user.department || "Not provided"}</dd></div>
+            <div>
+              <dt>Resume</dt>
+              <dd>{user.resume ? <a href={user.resume} download="resume.pdf">Download resume</a> : user.hasResume ? "Sign in again to load saved resume" : "Not uploaded"}</dd>
+            </div>
+            <div>
+              <dt>Student ID card</dt>
+              <dd>{user.studentIdCard ? <a href={user.studentIdCard} download="student-id-card">View or download ID card</a> : user.hasStudentIdCard ? "Sign in again to load saved ID card" : "Not uploaded"}</dd>
+            </div>
           </dl>
         </section>
         <section className="content-card" aria-labelledby="nextStepsHeading">

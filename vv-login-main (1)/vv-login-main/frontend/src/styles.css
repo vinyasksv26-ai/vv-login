@@ -358,7 +358,54 @@ h1 {
   box-shadow: 0 16px 40px #2638580d;
 }
 
+.welcome-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.welcome-copy {
+  min-width: 0;
+}
+
+.dashboard-profile-photo {
+  display: grid;
+  width: 132px;
+  height: 132px;
+  flex: 0 0 132px;
+  place-items: center;
+  overflow: hidden;
+  margin-left: auto;
+  border: 4px solid white;
+  border-radius: 50%;
+  background: #eaf0ff;
+  box-shadow: 0 8px 24px #2638581a;
+  color: var(--blue);
+  font-size: 48px;
+  font-weight: 750;
+}
+
+.dashboard-profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.welcome-registration-id {
+  display: inline-flex;
+  margin-top: 16px;
+  padding: 7px 11px;
+  border: 1px solid #dce5ff;
+  border-radius: 999px;
+  background: #f5f7ff;
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .welcome-panel > p:last-child,
+.welcome-copy > p,
 .body-copy {
   margin-bottom: 0;
   color: var(--muted);
@@ -409,6 +456,17 @@ h1 {
   overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 600;
+  white-space: pre-wrap;
+}
+
+.account-details a {
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.account-details a:hover {
+  text-decoration: underline;
 }
 
 .danger-zone {
@@ -537,6 +595,13 @@ input:focus-visible,
     padding: 22px;
   }
 
+  .dashboard-profile-photo {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+    font-size: 34px;
+  }
+
   .account-details {
     grid-template-columns: 1fr;
   }
@@ -552,6 +617,20 @@ input:focus-visible,
 
   .dialog-actions .button {
     width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .welcome-panel {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dashboard-profile-photo {
+    width: 68px;
+    height: 68px;
+    flex-basis: 68px;
+    font-size: 27px;
   }
 }
 

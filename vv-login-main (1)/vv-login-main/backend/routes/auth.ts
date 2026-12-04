@@ -12,6 +12,65 @@ import type {
 
 const router = Router();
 
+function toApiUser(user: { id: string } & Omit<ApiUser, "id">): ApiUser {
+  return {
+    id: user.id,
+    registrationId: user.registrationId,
+    name: user.name,
+    email: user.email,
+    phoneNumber: user.phoneNumber,
+    collegeName: user.collegeName,
+    usn: user.usn,
+    department: user.department,
+    firstName: user.firstName,
+    middleName: user.middleName,
+    lastName: user.lastName,
+    fatherName: user.fatherName,
+    motherName: user.motherName,
+    dateOfBirth: user.dateOfBirth,
+    gender: user.gender,
+    whatsappNumber: user.whatsappNumber,
+    bloodGroup: user.bloodGroup,
+    degree: user.degree,
+    semester: user.semester,
+    academicYear: user.academicYear,
+    admissionYear: user.admissionYear,
+    graduationYear: user.graduationYear,
+    cgpa: user.cgpa,
+    section: user.section,
+    classRepresentative: user.classRepresentative,
+    technicalInterests: user.technicalInterests,
+    programmingLanguages: user.programmingLanguages,
+    technicalSkills: user.technicalSkills,
+    previousProjects: user.previousProjects,
+    internshipExperience: user.internshipExperience,
+    certifications: user.certifications,
+    hackathons: user.hackathons,
+    workshops: user.workshops,
+    githubProfile: user.githubProfile,
+    linkedinProfile: user.linkedinProfile,
+    portfolioWebsite: user.portfolioWebsite,
+    careerDomain: user.careerDomain,
+    dreamJobRole: user.dreamJobRole,
+    preferredJobLocation: user.preferredJobLocation,
+    interestedInInternship: user.interestedInInternship,
+    interestedInPlacementTraining: user.interestedInPlacementTraining,
+    higherStudiesInterest: user.higherStudiesInterest,
+    careerPath: user.careerPath,
+    address: user.address,
+    city: user.city,
+    state: user.state,
+    pinCode: user.pinCode,
+    emergencyContact: user.emergencyContact,
+    additionalInfo: user.additionalInfo,
+    profilePhoto: user.profilePhoto,
+    resume: user.resume,
+    studentIdCard: user.studentIdCard,
+    hasResume: Boolean(user.resume),
+    hasStudentIdCard: Boolean(user.studentIdCard),
+  };
+}
+
 function optionalText(value: unknown): string | undefined {
   if (typeof value !== "string") {
     return undefined;
@@ -112,16 +171,7 @@ router.put("/account", async (req, res) => {
     user.department = department;
     await user.save();
 
-    const apiUser: ApiUser = {
-      id: String(user._id),
-      registrationId: user.registrationId,
-      name: user.name,
-      email: user.email,
-      phoneNumber: user.phoneNumber,
-      collegeName: user.collegeName,
-      usn: user.usn,
-      department: user.department,
-    };
+    const apiUser = toApiUser(user);
 
     const result: ApiResponse = {
       message: "Profile updated successfully.",
@@ -373,16 +423,7 @@ router.post("/signup", async (req, res) => {
       studentIdCard,
     });
 
-    const apiUser: ApiUser = {
-      id: String(user._id),
-      registrationId: user.registrationId,
-      name: user.name,
-      email: user.email,
-      phoneNumber: user.phoneNumber,
-      collegeName: user.collegeName,
-      usn: user.usn,
-      department: user.department,
-    };
+    const apiUser = toApiUser(user);
 
     const result: ApiResponse = {
       message: `Registration complete. Your StudentConnect ID is ${user.registrationId}.`,
@@ -452,16 +493,7 @@ router.post("/login", async (req, res) => {
       return;
     }
 
-    const apiUser: ApiUser = {
-      id: String(user._id),
-      registrationId: user.registrationId,
-      name: user.name,
-      email: user.email,
-      phoneNumber: user.phoneNumber,
-      collegeName: user.collegeName,
-      usn: user.usn,
-      department: user.department,
-    };
+    const apiUser = toApiUser(user);
 
     const result: ApiResponse = {
       message: `Welcome back, ${user.name}!`,

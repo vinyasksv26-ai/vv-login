@@ -64,7 +64,11 @@ export default function LoginPage() {
         return;
       }
 
-      localStorage.setItem("vvUser", JSON.stringify(result.user));
+      localStorage.setItem("vvUser", JSON.stringify({
+        ...result.user,
+        resume: undefined,
+        studentIdCard: undefined,
+      }));
       if (remember) {
         localStorage.setItem(rememberedEmailKey, body.email);
       } else {
@@ -72,7 +76,7 @@ export default function LoginPage() {
       }
       setMessage(result.message);
       setIsSuccess(true);
-      window.setTimeout(() => navigate("/dashboard.html"), 600);
+      window.setTimeout(() => navigate("/dashboard.html", { state: { user: result.user } }), 600);
     } catch {
       setMessage("Could not reach the server. Please try again.");
       setIsSuccess(false);
