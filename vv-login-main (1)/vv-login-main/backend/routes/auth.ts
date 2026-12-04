@@ -159,19 +159,33 @@ router.put("/account", async (req, res) => {
       }
     }
 
-    user.name = name;
     const nameParts = name.split(/\s+/);
-    user.firstName = nameParts.shift();
-    user.lastName = nameParts.pop() ?? "";
-    user.middleName = nameParts.join(" ") || undefined;
-    user.email = email;
-    user.phoneNumber = phoneNumber;
-    user.collegeName = collegeName;
-    user.usn = usn.toLowerCase();
-    user.department = department;
-    await user.save();
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: user._id },
+      {
+        $set: {
+          name,
+          firstName: nameParts.shift(),
+          lastName: nameParts.pop() ?? "",
+          middleName: nameParts.join(" ") || undefined,
+          email,
+          phoneNumber,
+          collegeName,
+          usn: usn.toLowerCase(),
+          department,
+        },
+      },
+      { new: true, runValidators: true }
+    );
+    if (!updatedUser) {
+      const result: ApiResponse = {
+        message: "The account could not be found while saving the profile.",
+      };
+      res.status(404).json(result);
+      return;
+    }
 
-    const apiUser = toApiUser(user);
+    const apiUser = toApiUser(updatedUser);
 
     const result: ApiResponse = {
       message: "Profile updated successfully.",

@@ -172,8 +172,13 @@ export default function DashboardPage() {
         setEditMessage("The server did not return updated profile details.");
         return;
       }
-      setUser(result.user);
-      saveUser(result.user);
+      const updatedUser = { ...user, ...result.user };
+      setUser(updatedUser);
+      saveUser(updatedUser);
+      navigate(location.pathname, {
+        replace: true,
+        state: { user: updatedUser },
+      });
       editDialog.current?.close();
     } catch {
       setEditMessage("The connection failed before the profile update could be confirmed. Refresh the dashboard to check your saved profile.");
